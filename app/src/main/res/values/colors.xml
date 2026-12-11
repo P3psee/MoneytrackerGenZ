@@ -1,0 +1,11 @@
+<resources>
+    <color name="dk_primary">#006C4C</color>
+    <color name="dk_primary_light">#89F8C7</color>
+    <color name="dk_gold">#D4AF37</color>
+    <color name="dk_surface">#FBFDF9</color>
+    <color name="dk_surface_container">#EFF5F0</color>
+    <color name="dk_text">#191C1A</color>
+    <color name="dk_muted">#66736B</color>
+    <color name="dk_expense">#B42318</color>
+    <color name="dk_income">#16834A</color>
+</resources>

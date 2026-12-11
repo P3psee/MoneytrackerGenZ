@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuitKu — Personal Money Tracker (Interactive Material 3 Prototype)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --md-primary: #006C4C;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #89F8C7;
+      --md-on-primary-container: #002114;
+      --md-secondary: #D4AF37;
+      --md-surface: #FBFDF9;
+      --md-surface-container: #EFF5F0;
+      --md-surface-container-high: #E5ECE6;
+      --md-on-surface: #191C1A;
+      --md-on-surface-variant: #404943;
+      --md-outline: #707973;
+      --md-error: #BA1A1A;
+    }
+
+    .dark-theme {
+      --md-primary: #6CDBAC;
+      --md-on-primary: #003826;
+      --md-primary-container: #005138;
+      --md-on-primary-container: #89F8C7;
+      --md-secondary: #F2CA50;
+      --md-surface: #0F1512;
+      --md-surface-container: #19211D;
+      --md-surface-container-high: #232C27;
+      --md-on-surface: #DFE4DF;
+      --md-on-surface-variant: #BFC9C2;
+      --md-outline: #8A938C;
+      --md-error: #FFB4AB;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #e6f2ec 0%, #d8e5de 45%, #cbd8d1 100%);
+      transition: background 0.3s ease;
+    }
+
+    body.page-dark {
+      background: radial-gradient(circle at top left, #0a1410 0%, #070d0a 55%, #040806 100%);
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Hide scrollbars inside phone viewport for native Android feel */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(120, 130, 125, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* Material 3 Ripple & Press Feedback */
+    .m3-btn {
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .m3-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Tabular numbers for RM amounts */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth bottom sheet animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-enter {
+      animation: slideUp 0.28s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+    }
+
+    /* Toast fade */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim {
+      animation: toastPop 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row items-center justify-center p-4 sm:p-6 lg:p-8 gap-8 text-slate-900">
+
+  <!-- Left Presentation & Controls Panel (Desktop / Tablet Showcase Header) -->
+  <div class="w-full max-w-md lg:max-w-sm flex flex-col gap-5 z-10">
+    <div class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-emerald-900/10 rounded-3xl p-6 shadow-xl transition-colors" id="showcaseCard">
+      <div class="flex items-center gap-3.5 mb-4">
+        <!-- Custom DuitKu Adaptive App Icon -->
+        <svg class="w-14 h-14 rounded-2xl shadow-md shrink-0" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#006C4C"/>
+              <stop offset="100%" stop-color="#004630"/>
+            </linearGradient>
+            <linearGradient id="goldGrad" x1="28" y1="24" x2="80" y2="84" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F7DC79"/>
+              <stop offset="50%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#AA8418"/>
+            </linearGradient>
+          </defs>
+          <rect width="108" height="108" rx="26" fill="url(#bgGrad)"/>
+          <!-- Subtle Malaysian Songket / Geometric Diamond Lattice -->
+          <path d="M54 14L94 54L54 94L14 54L54 14Z" stroke="#89F8C7" stroke-opacity="0.18" stroke-width="2"/>
+          <path d="M54 24L84 54L54 84L24 54L54 24Z" stroke="#D4AF37" stroke-opacity="0.3" stroke-width="1.5"/>
+          <!-- Stylized 'D' + Ringgit Coin Emblem -->
+          <path d="M36 30H55C69.3594 30 81 41.6406 81 56C81 70.3594 69.3594 82 55 82H36V30Z" stroke="url(#goldGrad)" stroke-width="8" stroke-linejoin="round"/>
+          <circle cx="54" cy="56" r="11" fill="#89F8C7"/>
+          <path d="M54 49V63M50 53.5C50 51.8 51.8 50.8 54 50.8C56.2 50.8 58 51.8 58 53.5C58 55.2 56 55.8 54 56C52 56.2 50 56.8 50 58.5C50 60.2 51.8 61.2 54 61.2C56.2 61.2 58 60.2 58 58.5" stroke="#003826" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-2xl font-extrabold tracking-tight text-emerald-950" id="brandTitle">DuitKu</h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">v1.0 • M3</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5" id="brandSubtitle">Offline Personal Money Tracker • Malaysia (MYR)</p>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 leading-relaxed mb-5" id="brandDesc">
+        Interactive Android prototype with integer-sen precision, Malaysian default categories (Makan, Grab, TNB), bilingual English / Bahasa Malaysia UI, and 2-tap Quick Add.
+      </p>
+
+      <!-- Live Prototype Controls -->
+      <div class="space-y-3">
+        <!-- Theme Switcher -->
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/90 border border-slate-200/70" id="controlRow1">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="sun-moon" class="w-4 h-4 text-emerald-700"></i>
+            <span class="text-xs font-semibold text-slate-700" id="lblTheme">Material 3 Theme</span>
+          </div>
+          <div class="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200/60">
+            <button onclick="setTheme('light')" id="btnLight" class="m3-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white">Light</button>
+            <button onclick="setTheme('dark')" id="btnDark" class="m3-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">Dark</button>
+          </div>
+        </div>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/90 border border-slate-200/70" id="controlRow2">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="languages" class="w-4 h-4 text-emerald-700"></i>
+            <span class="text-xs font-semibold text-slate-700" id="lblLang">Language / Bahasa</span>
+          </div>
+          <div class="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200/60">
+            <button onclick="setLang('en')" id="btnEn" class="m3-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white">English</button>
+            <button onclick="setLang('ms')" id="btnMs" class="m3-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">Bahasa MY</button>
+          </div>
+        </div>
+
+        <!-- Quick Demo Actions -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="openQuickAdd()" class="m3-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span id="btnDemoAdd">Quick Add (2-Tap)</span>
+          </button>
+          <button onclick="openOnboardingModal()" class="m3-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 border border-amber-500/30 text-xs font-semibold" id="btnOnboarding">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+            <span>3-Step Setup</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Architecture Pills -->
+      <div class="mt-5 pt-4 border-t border-slate-200/80 flex flex-wrap gap-1.5" id="techPills">
+        <span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70">Flutter + Riverpod</span>
+        <span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70">SQLite (Integer Sen)</span>
+        <span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200/70">100% Offline</span>
+        <span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">API 26+</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Realistic Android 15 Phone Frame -->
+  <div class="relative mx-auto w-full max-w-[404px] h-[836px] rounded-[50px] bg-slate-900 p-[12px] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.45)] border-[3px] border-slate-700/80 select-none shrink-0">
+    <!-- Hardware Side Buttons -->
+    <div class="hidden sm:block absolute -right-[5px] top-36 w-[3px] h-12 bg-slate-700 rounded-r"></div>
+    <div class="hidden sm:block absolute -right-[5px] top-52 w-[3px] h-20 bg-slate-700 rounded-r"></div>
+
+    <!-- Phone Screen Container -->
+    <div id="phoneScreen" class="relative w-full h-full rounded-[39px] overflow-hidden flex flex-col transition-colors duration-300" style="background-color: var(--md-surface); color: var(--md-on-surface);">
+
+      <!-- Android Status Bar + Punch-Hole Camera -->
+      <div class="relative z-30 flex items-center justify-between px-6 pt-3 pb-2 text-[11px] font-semibold tracking-tight shrink-0" style="color: var(--md-on-surface);">
+        <span>3:28</span>
+        <!-- Punch hole camera -->
+        <div class="w-3.5 h-3.5 rounded-full bg-black ring-2 ring-slate-800/80"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold opacity-75">5G</span>
+          <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+          <i data-lucide="battery-full" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <!-- Top App Bar -->
+      <header class="z-20 px-4 py-2 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <!-- Adaptive App Icon Badge -->
+          <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm ring-1 ring-black/10 shrink-0">
+            <svg class="w-full h-full" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="108" height="108" fill="#006C4C"/>
+              <path d="M54 14L94 54L54 94L14 54L54 14Z" stroke="#89F8C7" stroke-opacity="0.22" stroke-width="2"/>
+              <path d="M36 30H55C69.3594 30 81 41.6406 81 56C81 70.3594 69.3594 82 55 82H36V30Z" stroke="#D4AF37" stroke-width="8" stroke-linejoin="round"/>
+              <circle cx="54" cy="56" r="11" fill="#89F8C7"/>
+              <path d="M54 49V63M50 53.5C50 51.8 51.8 50.8 54 50.8C56.2 50.8 58 51.8 58 53.5C58 55.2 56 55.8 54 56C52 56.2 50 56.8 50 58.5C50 60.2 51.8 61.2 54 61.2C56.2 61.2 58 60.2 58 58.5" stroke="#003826" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-bold text-base tracking-tight">DuitKu</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Offline SQLite Active"></span>
+            </div>
+            <p class="text-[11px] opacity-70" id="headerGreeting">Selamat petang, Amirul</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button onclick="toggleTheme()" class="m3-btn w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10" title="Toggle Theme">
+            <i data-lucide="moon" id="phoneThemeIcon" class="w-4 h-4"></i>
+          </button>
+          <button onclick="toggleLang()" class="m3-btn px-2.5 h-8 rounded-full text-[11px] font-bold tracking-wide border" style="border-color: var(--md-outline); color: var(--md-primary);" id="phoneLangPill">
+            EN
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Screen Body -->
+      <main id="screenContent" class="flex-1 overflow-y-auto phone-scroll px-4 pb-24 space-y-4">
+        <!-- Dynamically rendered per active tab -->
+      </main>
+
+      <!-- Floating Action Button (FAB): Quick Add "+" -->
+      <button onclick="openQuickAdd()" aria-label="Quick Add Transaction"
+        class="m3-btn absolute right-4 bottom-[84px] z-30 h-14 px-4 rounded-2xl shadow-lg flex items-center gap-2 font-semibold text-sm transition-transform"
+        style="background-color: var(--md-primary); color: var(--md-on-primary); box-shadow: 0 8px 20px -4px rgba(0, 108, 76, 0.45);">
+        <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+        <span id="fabLabel">Add</span>
+      </button>
+
+      <!-- Material 3 Bottom Navigation Bar (5 Destinations) -->
+      <nav class="z-20 shrink-0 px-2 pt-2 pb-4 border-t grid grid-cols-5 gap-1" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.15);">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-item m3-btn flex flex-col items-center justify-center gap-1 py-1">
+          <div class="nav-pill w-14 h-7 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="home" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-semibold" data-i18n="nav_home">Home</span>
+        </button>
+
+        <button onclick="switchTab('transactions')" data-tab="transactions" class="nav-item m3-btn flex flex-col items-center justify-center gap-1 py-1">
+          <div class="nav-pill w-14 h-7 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-semibold" data-i18n="nav_tx">History</span>
+        </button>
+
+        <button onclick="switchTab('reports')" data-tab="reports" class="nav-item m3-btn flex flex-col items-center justify-center gap-1 py-1">
+          <div class="nav-pill w-14 h-7 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-semibold" data-i18n="nav_reports">Reports</span>
+        </button>
+
+        <button onclick="switchTab('budgets')" data-tab="budgets" class="nav-item m3-btn flex flex-col items-center justify-center gap-1 py-1">
+          <div class="nav-pill w-14 h-7 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="target" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-semibold" data-i18n="nav_budgets">Budgets</span>
+        </button>
+
+        <button onclick="switchTab('more')" data-tab="more" class="nav-item m3-btn flex flex-col items-center justify-center gap-1 py-1">
+          <div class="nav-pill w-14 h-7 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-semibold" data-i18n="nav_more">More</span>
+        </button>
+      </nav>
+
+      <!-- Android Gesture Bar -->
+      <div class="w-full pb-2 flex justify-center shrink-0" style="background-color: var(--md-surface-container);">
+        <div class="w-28 h-1 rounded-full opacity-35" style="background-color: var(--md-on-surface);"></div>
+      </div>
+
+      <!-- Snackbar / Undo Toast inside Phone -->
+      <div id="phoneToast" class="hidden absolute left-4 right-4 bottom-24 z-50 px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between text-xs font-medium toast-anim" style="background-color: #1E2622; color: #F2F7F4;">
+        <span id="toastMsg">Transaction added</span>
+        <button id="toastUndoBtn" onclick="undoLastAction()" class="hidden text-emerald-400 font-bold uppercase tracking-wider ml-3">Undo</button>
+      </div>
+
+      <!-- 2-Tap Quick Add Bottom Sheet Modal (Inside Phone Frame) -->
+      <div id="quickAddModal" class="hidden absolute inset-0 z-40 flex flex-col justify-end bg-black/55 backdrop-blur-[2px]">
+        <div class="sheet-enter rounded-t-[32px] p-4 pb-5 shadow-2xl border-t flex flex-col gap-3" style="background-color: var(--md-surface); border-color: rgba(128,128,128,0.2);">
+          <!-- Drag Handle + Header -->
+          <div class="flex items-center justify-between">
+            <div class="flex bg-black/5 dark:bg-white/5 p-1 rounded-xl gap-1" id="qaTypeSwitch">
+              <button onclick="setQaType('expense')" id="qaTypeExpense" class="m3-btn px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white">Expense</button>
+              <button onclick="setQaType('income')" id="qaTypeIncome" class="m3-btn px-3 py-1 rounded-lg text-xs font-bold opacity-70">Income</button>
+              <button onclick="setQaType('transfer')" id="qaTypeTransfer" class="m3-btn px-3 py-1 rounded-lg text-xs font-bold opacity-70">Transfer</button>
+            </div>
+            <button onclick="closeQuickAdd()" class="m3-btn w-8 h-8 rounded-full flex items-center justify-center bg-black/5 dark:bg-white/10">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Amount Display (Integer Sen Input) -->
+          <div class="px-3 py-2.5 rounded-2xl flex items-baseline justify-between" style="background-color: var(--md-surface-container);">
+            <span class="text-xs font-semibold opacity-65" id="qaCurrencyHint">MYR • Sen Keypad</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-base font-bold opacity-70">RM</span>
+              <span id="qaAmountDisplay" class="font-display text-3xl font-extrabold tabular-nums tracking-tight">0.00</span>
+            </div>
+          </div>
+
+          <!-- Horizontal Category Chips (Tap 1: Category) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-semibold opacity-70" id="qaCatLabel">Category & Wallet</span>
+              <select id="qaWalletSelect" class="text-[11px] font-bold bg-transparent outline-none cursor-pointer" style="color: var(--md-primary);">
+                <option value="maybank">Maybank MAE</option>
+                <option value="tng">Touch 'n Go eWallet</option>
+                <option value="cash">Cash (Tunai)</option>
+                <option value="cimb">CIMB Visa</option>
+              </select>
+            </div>
+            <div id="qaCategoryChips" class="flex gap-1.5 overflow-x-auto pb-1 phone-scroll">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Optional Note / Quick Template Pill -->
+          <div class="flex items-center gap-2">
+            <input id="qaNoteInput" type="text" placeholder="Add note or #tag (e.g. Nasi Lemak #breakfast)" class="flex-1 text-xs px-3 py-2 rounded-xl outline-none border bg-transparent" style="border-color: rgba(128,128,128,0.25);" />
+            <button onclick="applyQuickTemplate()" class="m3-btn px-2.5 py-2 rounded-xl text-[11px] font-bold shrink-0 flex items-center gap-1" style="background-color: var(--md-primary-container); color: var(--md-on-primary-container);" title="One-tap Template: Kopi + Roti RM 6.50">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              <span>RM6.50</span>
+            </button>
+          </div>
+
+          <!-- Calculator / ATM Sen Number Keypad (Tap 2: Enter & Save) -->
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <button onclick="pressKey('1')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">1</button>
+            <button onclick="pressKey('2')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">2</button>
+            <button onclick="pressKey('3')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">3</button>
+            <button onclick="pressKey('4')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">4</button>
+            <button onclick="pressKey('5')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">5</button>
+            <button onclick="pressKey('6')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">6</button>
+            <button onclick="pressKey('7')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">7</button>
+            <button onclick="pressKey('8')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">8</button>
+            <button onclick="pressKey('9')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">9</button>
+            <button onclick="pressKey('00')" class="m3-btn h-11 rounded-xl font-display font-bold text-base" style="background-color: var(--md-surface-container);">00</button>
+            <button onclick="pressKey('0')" class="m3-btn h-11 rounded-xl font-display font-bold text-lg" style="background-color: var(--md-surface-container);">0</button>
+            <button onclick="pressBackspace()" class="m3-btn h-11 rounded-xl flex items-center justify-center" style="background-color: var(--md-surface-container-high);">
+              <i data-lucide="delete" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <button onclick="saveQuickTransaction()" class="m3-btn w-full h-12 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+            <i data-lucide="check" class="w-5 h-5"></i>
+            <span id="qaSaveBtnText">Save Transaction</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Step Onboarding Preview Modal (Inside Phone Frame) -->
+      <div id="onboardingModal" class="hidden absolute inset-0 z-50 flex flex-col justify-between p-6" style="background-color: var(--md-surface);">
+        <div class="flex items-center justify-between pt-4">
+          <div class="flex gap-1.5" id="obDots">
+            <span class="w-6 h-1.5 rounded-full bg-emerald-600"></span>
+            <span class="w-2 h-1.5 rounded-full bg-emerald-600/30"></span>
+            <span class="w-2 h-1.5 rounded-full bg-emerald-600/30"></span>
+          </div>
+          <button onclick="closeOnboardingModal()" class="text-xs font-semibold opacity-70">Skip</button>
+        </div>
+
+        <div id="obBody" class="my-auto space-y-5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <button onclick="nextOnboardingStep()" id="obNextBtn" class="m3-btn w-full h-12 rounded-2xl font-bold text-sm" style="background-color: var(--md-primary); color: var(--md-on-primary);">
+          Continue
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & INTEGER-SEN DATA STORE (Simulating SQLite + Riverpod State)
+    // =========================================================================
+    const state = {
+      theme: 'light',
+      lang: 'en',
+      activeTab: 'home',
+      txFilter: 'all',
+      searchQuery: '',
+      budgetAlertPct: 80,
+      monthlyBudgetSen: 320000, // RM 3,200.00
+      qaType: 'expense',
+      qaAmountSen: 0,
+      qaCategory: 'makan',
+      obStep: 1,
+      lastDeletedTx: null,
+
+      wallets: [
+        { id: 'maybank', name: 'Maybank MAE', type: 'bank', balanceSen: 485040, color: '#F59E0B', icon: 'landmark' },
+        { id: 'tng', name: "Touch 'n Go", type: 'ewallet', balanceSen: 34280, color: '#2563EB', icon: 'smartphone' },
+        { id: 'cash', name: 'Cash (Tunai)', type: 'cash', balanceSen: 21500, color: '#059669', icon: 'banknote' },
+        { id: 'cimb', name: 'CIMB Visa', type: 'credit', balanceSen: -64020, color: '#DC2626', icon: 'credit-card' },
+      ],
+
+      categories: {
+        makan: { en: 'Makan & Minum', ms: 'Makan & Minum', icon: 'utensils', color: '#059669', budgetSen: 90000 },
+        transport: { en: 'Transport & Tol', ms: 'Pengangkutan & Tol', icon: 'car', color: '#0284C7', budgetSen: 55000 },
+        groceries: { en: 'Groceries (Barang Dapur)', ms: 'Barang Dapur', icon: 'shopping-bag', color: '#D97706', budgetSen: 65000 },
+        bills: { en: 'Bills & Utilities', ms: 'Bil & Utiliti', icon: 'zap', color: '#7C3AED', budgetSen: 60000 },
+        shopping: { en: 'Shopping', ms: 'Beli-belah', icon: 'tag', color: '#DB2777', budgetSen: 50000 },
+        salary: { en: 'Salary (Gaji)', ms: 'Gaji Bulanan', icon: 'briefcase', color: '#006C4C', budgetSen: 0 },
+      },
+
+      transactions: [
+        { id: 101, type: 'expense', amountSen: 1450, category: 'makan', wallet: 'tng', note: 'Nasi Kandar Pelita #lunch', date: 'Today, 1:15 PM', isWeekend: false },
+        { id: 102, type: 'expense', amountSen: 4800, category: 'transport', wallet: 'maybank', note: 'PETRONAS RON95 #fuel', date: 'Today, 8:40 AM', isWeekend: false },
+        { id: 103, type: 'expense', amountSen: 16890, category: 'groceries', wallet: 'maybank', note: 'Jaya Grocer Putrajaya #weekly', date: 'Yesterday, 6:20 PM', isWeekend: true },
+        { id: 104, type: 'expense', amountSen: 8900, category: 'makan', wallet: 'cimb', note: 'Family Dinner Ikan Bakar #weekend', date: 'Sat, 8:45 PM', isWeekend: true },
+        { id: 105, type: 'income', amountSen: 580000, category: 'salary', wallet: 'maybank', note: 'Monthly Salary Credit', date: '1 Dec, 9:00 AM', isWeekend: false },
+        { id: 106, type: 'expense', amountSen: 12900, category: 'bills', wallet: 'maybank', note: 'Unifi Fibre 300Mbps', date: '2 Dec, 10:12 AM', isWeekend: false },
+      ],
+
+      upcomingBills: [
+        { id: 'b1', title: 'TNB Electricity', due: 'Due in 3 days (10 Dec)', amountSen: 14250, category: 'bills', wallet: 'maybank', paid: false },
+        { id: 'b2', title: 'CelcomDigi Postpaid', due: 'Due in 7 days (14 Dec)', amountSen: 6800, category: 'bills', wallet: 'tng', paid: false },
+      ],
+
+      debts: [
+        { id: 'd1', person: 'Hafiz (Office)', type: 'lent', totalSen: 15000, paidSen: 10000, due: '15 Dec' },
+        { id: 'd2', person: 'Aisyah', type: 'borrowed', totalSen: 8000, paidSen: 0, due: '20 Dec' },
+      ],
+
+      goals: [
+        { id: 'g1', name: 'Tabung Haji / Umrah', targetSen: 1500000, savedSen: 975000, deadline: 'Aug 2027' },
+        { id: 'g2', name: 'Emergency Fund (6 Mo)', targetSen: 1800000, savedSen: 1260000, deadline: 'Dec 2026' },
+      ]
+    };
+
+    // =========================================================================
+    // 2. BILINGUAL DICTIONARY (English & Bahasa Malaysia ARB Simulation)
+    // =========================================================================
+    const i18n = {
+      en: {
+        greeting: 'Good afternoon, Amirul',
+        nav_home: 'Home',
+        nav_tx: 'History',
+        nav_reports: 'Reports',
+        nav_budgets: 'Budgets',
+        nav_more: 'More',
+        fab: 'Add',
+        total_balance: 'Total Net Balance',
+        income_mo: 'This Month Income',
+        expense_mo: 'This Month Expense',
+        wallets: 'My Wallets',
+        budget_health: 'Monthly Budget Health',
+        upcoming_bills: 'Upcoming Bills',
+        mark_paid: 'Mark Paid',
+        paid_badge: 'Paid',
+        smart_insight: 'Smart Spending Insight',
+        insight_text: 'Your weekend daily spending averages RM 128.95 vs RM 47.85 on weekdays (+169%). Cooking at home on Sundays could save ~RM 240/mo.',
+        recent_tx: 'Recent Transactions',
+        see_all: 'See All',
+        search_ph: 'Search Makan, #tags, wallet...',
+        filter_all: 'All',
+        filter_expense: 'Expense',
+        filter_income: 'Income',
+        cat_breakdown: 'Category Breakdown',
+        inc_vs_exp: 'Income vs Expense (4 Mo)',
+        debts_title: 'Debts (Lent & Borrowed)',
+        goals_title: 'Savings Goals',
+        security_backup: 'Security, Notifications & Export',
+        save_tx: 'Save Transaction',
+        add_btn_demo: 'Quick Add (2-Tap)',
+      },
+      ms: {
+        greeting: 'Selamat petang, Amirul',
+        nav_home: 'Utama',
+        nav_tx: 'Rekod',
+        nav_reports: 'Laporan',
+        nav_budgets: 'Bajet',
+        nav_more: 'Lagi',
+        fab: 'Tambah',
+        total_balance: 'Jumlah Baki Bersih',
+        income_mo: 'Pendapatan Bulan Ini',
+        expense_mo: 'Perbelanjaan Bulan Ini',
+        wallets: 'Dompet Saya',
+        budget_health: 'Status Bajet Bulanan',
+        upcoming_bills: 'Bil Akan Datang',
+        mark_paid: 'Tandakan Dibayar',
+        paid_badge: 'Dibayar',
+        smart_insight: 'Tip Pintar Perbelanjaan',
+        insight_text: 'Purata belanja hujung minggu anda ialah RM 128.95/hari berbanding RM 47.85 pada hari bekerja (+169%). Masak di rumah pada Ahad boleh jimat ~RM 240/bulan.',
+        recent_tx: 'Transaksi Terkini',
+        see_all: 'Lihat Semua',
+        search_ph: 'Cari Makan, #tag, dompet...',
+        filter_all: 'Semua',
+        filter_expense: 'Belanja',
+        filter_income: 'Masuk',
+        cat_breakdown: 'Pecahan Kategori',
+        inc_vs_exp: 'Pendapatan vs Belanja (4 Bln)',
+        debts_title: 'Hutang (Beri & Pinjam)',
+        goals_title: 'Sasaran Simpanan',
+        security_backup: 'Keselamatan, Notifikasi & Eksport',
+        save_tx: 'Simpan Transaksi',
+        add_btn_demo: 'Tambah Pantas (2-Tap)',
+      }
+    };
+
+    function t(key) {
+      return i18n[state.lang][key] || key;
+    }
+
+    // Format integer sen into Malaysian Ringgit string: e.g. 476800 -> "4,768.00"
+    function formatRM(sen, showSign = false) {
+      const isNeg = sen < 0;
+      const abs = Math.abs(sen);
+      const ringgit = Math.floor(abs / 100);
+      const cents = String(abs % 100).padStart(2, '0');
+      const formatted = ringgit.toLocaleString('en-MY') + '.' + cents;
+      if (isNeg) return '-' + formatted;
+      return showSign ? '+' + formatted : formatted;
+    }
+
+    // =========================================================================
+    // 3. COMPUTED SELECTORS (Riverpod Provider Equivalents)
+    // =========================================================================
+    function getTotals() {
+      const totalBalanceSen = state.wallets.reduce((sum, w) => sum + w.balanceSen, 0);
+      const monthIncomeSen = state.transactions
+        .filter(tx => tx.type === 'income')
+        .reduce((sum, tx) => sum + tx.amountSen, 0);
+      const monthExpenseSen = state.transactions
+        .filter(tx => tx.type === 'expense')
+        .reduce((sum, tx) => sum + tx.amountSen, 0);
+      return { totalBalanceSen, monthIncomeSen, monthExpenseSen };
+    }
+
+    // =========================================================================
+    // 4. RENDERING SCREENS
+    // =========================================================================
+    function renderApp() {
+      // Update static labels
+      document.getElementById('headerGreeting').textContent = t('greeting');
+      document.getElementById('fabLabel').textContent = t('fab');
+      document.getElementById('phoneLangPill').textContent = state.lang.toUpperCase();
+      document.getElementById('qaSaveBtnText').textContent = t('save_tx');
+      document.getElementById('btnDemoAdd').textContent = t('add_btn_demo');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+
+      // Highlight active bottom tab
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === state.activeTab;
+        const pill = btn.querySelector('.nav-pill');
+        if (isActive) {
+          pill.style.backgroundColor = 'var(--md-primary-container)';
+          pill.style.color = 'var(--md-on-primary-container)';
+          btn.style.color = 'var(--md-on-surface)';
+        } else {
+          pill.style.backgroundColor = 'transparent';
+          pill.style.color = 'var(--md-on-surface-variant)';
+          btn.style.color = 'var(--md-on-surface-variant)';
+        }
+      });
+
+      const container = document.getElementById('screenContent');
+      if (state.activeTab === 'home') container.innerHTML = renderHomeTab();
+      else if (state.activeTab === 'transactions') container.innerHTML = renderTransactionsTab();
+      else if (state.activeTab === 'reports') container.innerHTML = renderReportsTab();
+      else if (state.activeTab === 'budgets') container.innerHTML = renderBudgetsTab();
+      else if (state.activeTab === 'more') container.innerHTML = renderMoreTab();
+
+      lucide.createIcons();
+    }
+
+    // --- TAB 1: HOME ---
+    function renderHomeTab() {
+      const { totalBalanceSen, monthIncomeSen, monthExpenseSen } = getTotals();
+      const budgetPct = Math.min(100, Math.round((monthExpenseSen / state.monthlyBudgetSen) * 100));
+      const isWarning = budgetPct >= state.budgetAlertPct;
+
+      return `
+        <!-- Hero Total Balance Card (Emerald + Gold Accent) -->
+        <section class="rounded-[28px] p-5 text-white shadow-lg relative overflow-hidden" style="background: linear-gradient(135deg, #006C4C 0%, #004630 100%);">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full opacity-15" style="background: radial-gradient(circle, #D4AF37 0%, transparent 70%);"></div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium text-emerald-100/90">${t('total_balance')}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase" style="background-color: rgba(212, 175, 55, 0.22); color: #F7DC79; border: 1px solid rgba(212, 175, 55, 0.4);">MYR • RM</span>
+          </div>
+          <div class="font-display text-3xl font-extrabold tracking-tight tabular-nums mb-4">
+            <span class="text-lg font-semibold text-emerald-200 mr-1">RM</span>${formatRM(totalBalanceSen)}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/15">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-emerald-400/20 flex items-center justify-center text-emerald-200 shrink-0">
+                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-[10px] text-emerald-100/75">${t('income_mo')}</p>
+                <p class="text-xs font-bold tabular-nums text-emerald-200">RM ${formatRM(monthIncomeSen)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/20 flex items-center justify-center text-amber-200 shrink-0">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-[10px] text-emerald-100/75">${t('expense_mo')}</p>
+                <p class="text-xs font-bold tabular-nums text-amber-200">RM ${formatRM(monthExpenseSen)}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wallets Horizontal Carousel -->
+        <section>
+          <div class="flex items-center justify-between mb-2 px-0.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider opacity-70">${t('wallets')}</h2>
+            <span class="text-[11px] font-semibold" style="color: var(--md-primary);">${state.wallets.length} active</span>
+          </div>
+          <div class="flex gap-2.5 overflow-x-auto pb-1 phone-scroll">
+            ${state.wallets.map(w => `
+              <div class="min-w-[136px] p-3 rounded-2xl border shrink-0 transition-colors" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="w-7 h-7 rounded-xl flex items-center justify-center text-white" style="background-color: ${w.color};">
+                    <i data-lucide="${w.icon}" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <span class="text-[10px] uppercase font-bold opacity-50">${w.type}</span>
+                </div>
+                <p class="text-[11px] font-semibold truncate opacity-80">${w.name}</p>
+                <p class="text-xs font-extrabold tabular-nums mt-0.5 ${w.balanceSen < 0 ? 'text-rose-500' : ''}">RM ${formatRM(w.balanceSen)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Monthly Budget Progress Card -->
+        <section class="p-4 rounded-2xl border" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="gauge" class="w-4 h-4" style="color: var(--md-primary);"></i>
+              <h3 class="text-xs font-bold">${t('budget_health')}</h3>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isWarning ? 'bg-amber-500/20 text-amber-600' : 'bg-emerald-500/15 text-emerald-700'}">
+              ${budgetPct}%
+            </span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden bg-black/10 dark:bg-white/10 mb-2">
+            <div class="h-full rounded-full transition-all duration-500" style="width: ${budgetPct}%; background-color: ${isWarning ? '#D97706' : 'var(--md-primary)'};"></div>
+          </div>
+          <div class="flex justify-between text-[11px] opacity-75 tabular-nums">
+            <span>Spent: <strong>RM ${formatRM(monthExpenseSen)}</strong></span>
+            <span>Limit: <strong>RM ${formatRM(state.monthlyBudgetSen)}</strong></span>
+          </div>
+        </section>
+
+        <!-- Smart Rule-Based Spending Insight -->
+        <section class="p-3.5 rounded-2xl border flex gap-3 items-start" style="background-color: rgba(212, 175, 55, 0.12); border-color: rgba(212, 175, 55, 0.35);">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold text-amber-900 dark:text-amber-300">${t('smart_insight')}</h3>
+            <p class="text-[11px] leading-relaxed opacity-85 mt-0.5">${t('insight_text')}</p>
+          </div>
+        </section>
+
+        <!-- Upcoming Bills with One-Tap "Mark as Paid" -->
+        <section>
+          <div class="flex items-center justify-between mb-2 px-0.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider opacity-70">${t('upcoming_bills')}</h2>
+            <span class="text-[11px] opacity-60">Auto-recurring</span>
+          </div>
+          <div class="space-y-2">
+            ${state.upcomingBills.map(bill => `
+              <div class="p-3 rounded-2xl border flex items-center justify-between gap-2" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold truncate">${bill.title}</p>
+                    <p class="text-[10px] opacity-65">${bill.due} • <span class="font-semibold">RM ${formatRM(bill.amountSen)}</span></p>
+                  </div>
+                </div>
+                ${bill.paid
+                  ? `<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-700 shrink-0">✓ ${t('paid_badge')}</span>`
+                  : `<button onclick="markBillPaid('${bill.id}')" class="m3-btn px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0" style="background-color: var(--md-primary); color: var(--md-on-primary);">${t('mark_paid')}</button>`
+                }
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Recent Transactions Preview -->
+        <section>
+          <div class="flex items-center justify-between mb-2 px-0.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider opacity-70">${t('recent_tx')}</h2>
+            <button onclick="switchTab('transactions')" class="text-[11px] font-bold" style="color: var(--md-primary);">${t('see_all')}</button>
+          </div>
+          <div class="space-y-2">
+            ${state.transactions.slice(0, 4).map(tx => renderTxItem(tx)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- TAB 2: TRANSACTIONS ---
+    function renderTransactionsTab() {
+      const filtered = state.transactions.filter(tx => {
+        const matchesType = state.txFilter === 'all' || tx.type === state.txFilter;
+        const q = state.searchQuery.toLowerCase();
+        const catName = (state.categories[tx.category]?.[state.lang] || '').toLowerCase();
+        const matchesQuery = !q || tx.note.toLowerCase().includes(q) || catName.includes(q);
+        return matchesType && matchesQuery;
+      });
+
+      return `
+        <div class="space-y-3">
+          <!-- Search Bar -->
+          <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.18);">
+            <i data-lucide="search" class="w-4 h-4 opacity-50"></i>
+            <input type="text" value="${state.searchQuery}" oninput="updateSearch(this.value)" placeholder="${t('search_ph')}" class="bg-transparent text-xs w-full outline-none" />
+            ${state.searchQuery ? `<button onclick="updateSearch('')" class="text-xs opacity-60">✕</button>` : ''}
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex gap-2">
+            ${['all', 'expense', 'income'].map(f => `
+              <button onclick="setTxFilter('${f}')" class="m3-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors"
+                style="${state.txFilter === f
+                  ? 'background-color: var(--md-primary); color: var(--md-on-primary); border-color: transparent;'
+                  : 'background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.18);'}">
+                ${t('filter_' + f)}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Transaction List with Delete + Undo -->
+          <div class="space-y-2">
+            ${filtered.length === 0
+              ? `<div class="text-center py-10 opacity-60 text-xs">No matching transactions found.</div>`
+              : filtered.map(tx => renderTxItem(tx, true)).join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTxItem(tx, showActions = false) {
+      const cat = state.categories[tx.category] || { en: 'General', ms: 'Umum', icon: 'circle-dot', color: '#006C4C' };
+      const wallet = state.wallets.find(w => w.id === tx.wallet);
+      const isIncome = tx.type === 'income';
+      const isTransfer = tx.type === 'transfer';
+      const sign = isIncome ? '+' : (isTransfer ? '⇄ ' : '-');
+      const amtColor = isIncome ? 'text-emerald-600 dark:text-emerald-400' : (isTransfer ? 'text-sky-600' : '');
+
+      return `
+        <div class="p-3 rounded-2xl border flex items-center justify-between gap-2.5" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0" style="background-color: ${cat.color};">
+              <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">${tx.note || cat[state.lang]}</p>
+              <p class="text-[10px] opacity-65 truncate">${cat[state.lang]} • ${wallet ? wallet.name : ''} • ${tx.date}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold tabular-nums ${amtColor}">${sign}RM ${formatRM(tx.amountSen)}</span>
+            ${showActions ? `
+              <button onclick="deleteTransaction(${tx.id})" class="m3-btn p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:text-rose-600" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 3: REPORTS ---
+    function renderReportsTab() {
+      // Aggregate expense by category
+      const expenseTxs = state.transactions.filter(t => t.type === 'expense');
+      const totalExp = expenseTxs.reduce((s, t) => s + t.amountSen, 0) || 1;
+      const byCat = {};
+      expenseTxs.forEach(t => {
+        byCat[t.category] = (byCat[t.category] || 0) + t.amountSen;
+      });
+
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+      // Build SVG Donut arcs
+      let cumulativePct = 0;
+      const radius = 38;
+      const circumference = 2 * Math.PI * radius;
+      const arcs = entries.map(([catKey, sen]) => {
+        const pct = sen / totalExp;
+        const dashArray = `${pct * circumference} ${circumference}`;
+        const dashOffset = -cumulativePct * circumference;
+        cumulativePct += pct;
+        const color = state.categories[catKey]?.color || '#006C4C';
+        return `<circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="${color}" stroke-width="12" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" />`;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <!-- Category Donut Card -->
+          <section class="p-4 rounded-2xl border" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold">${t('cat_breakdown')}</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700">Dec 2026</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="relative w-28 h-28 shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                  <circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="rgba(128,128,128,0.15)" stroke-width="12" />
+                  ${arcs}
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="text-[9px] opacity-60 uppercase font-bold">Total</span>
+                  <span class="text-[11px] font-extrabold tabular-nums">RM ${Math.round(totalExp / 100)}</span>
+                </div>
+              </div>
+
+              <div class="flex-1 space-y-2">
+                ${entries.map(([catKey, sen]) => {
+                  const cat = state.categories[catKey] || { en: catKey, ms: catKey, color: '#006C4C' };
+                  const pct = Math.round((sen / totalExp) * 100);
+                  return `
+                    <div class="flex items-center justify-between text-[11px]">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color};"></span>
+                        <span class="truncate font-medium">${cat[state.lang]}</span>
+                      </div>
+                      <span class="font-bold tabular-nums ml-2">${pct}%</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Income vs Expense Bars -->
+          <section class="p-4 rounded-2xl border" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+            <h3 class="text-xs font-bold mb-3">${t('inc_vs_exp')}</h3>
+            <div class="grid grid-cols-4 gap-3 items-end h-28 pt-3 px-2">
+              ${[
+                { m: 'Sep', inc: 78, exp: 52 },
+                { m: 'Oct', inc: 78, exp: 64 },
+                { m: 'Nov', inc: 82, exp: 49 },
+                { m: 'Dec', inc: 85, exp: 42 },
+              ].map(bar => `
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="flex items-end gap-1 h-20 w-full justify-center">
+                    <div class="w-3 rounded-t-md bg-emerald-600" style="height: ${bar.inc}%;"></div>
+                    <div class="w-3 rounded-t-md bg-amber-500" style="height: ${bar.exp}%;"></div>
+                  </div>
+                  <span class="text-[10px] font-semibold opacity-70">${bar.m}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex justify-center gap-4 mt-3 pt-2 border-t border-black/5 dark:border-white/5 text-[10px] font-semibold">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span> Income</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> Expense</span>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // --- TAB 4: BUDGETS & GOALS ---
+    function renderBudgetsTab() {
+      const catKeys = ['makan', 'transport', 'groceries', 'bills'];
+
+      return `
+        <div class="space-y-4">
+          <!-- Category Budgets -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between px-0.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider opacity-70">Category Budgets (Alert @ ${state.budgetAlertPct}%)</h3>
+            </div>
+            ${catKeys.map(k => {
+              const cat = state.categories[k];
+              const spentSen = state.transactions
+                .filter(t => t.type === 'expense' && t.category === k)
+                .reduce((s, t) => s + t.amountSen, 0);
+              const pct = Math.min(100, Math.round((spentSen / cat.budgetSen) * 100));
+              const warn = pct >= state.budgetAlertPct;
+
+              return `
+                <div class="p-3.5 rounded-2xl border" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center text-white" style="background-color: ${cat.color};">
+                        <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <span class="text-xs font-bold">${cat[state.lang]}</span>
+                    </div>
+                    <span class="text-[11px] font-bold tabular-nums ${warn ? 'text-amber-600' : ''}">RM ${formatRM(spentSen)} / ${formatRM(cat.budgetSen)}</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                    <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${warn ? '#D97706' : cat.color};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </section>
+
+          <!-- Savings Goals -->
+          <section class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider opacity-70 px-0.5">${t('goals_title')}</h3>
+            ${state.goals.map(g => {
+              const pct = Math.round((g.savedSen / g.targetSen) * 100);
+              return `
+                <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+                  <div>
+                    <p class="text-xs font-bold">${g.name}</p>
+                    <p class="text-[10px] opacity-65 mt-0.5">RM ${formatRM(g.savedSen)} of RM ${formatRM(g.targetSen)} • ${g.deadline}</p>
+                  </div>
+                  <div class="w-11 h-11 rounded-full flex items-center justify-center text-[11px] font-extrabold border-4" style="border-color: var(--md-primary); color: var(--md-primary);">
+                    ${pct}%
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    // --- TAB 5: MORE (Debts, Export, Backup, Security) ---
+    function renderMoreTab() {
+      return `
+        <div class="space-y-4">
+          <!-- Debts Tracker -->
+          <section class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider opacity-70 px-0.5">${t('debts_title')}</h3>
+            ${state.debts.map(d => {
+              const remSen = d.totalSen - d.paidSen;
+              const isLent = d.type === 'lent';
+              return `
+                <div class="p-3 rounded-2xl border flex items-center justify-between" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${isLent ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-600'}">${d.type}</span>
+                      <span class="text-xs font-bold">${d.person}</span>
+                    </div>
+                    <p class="text-[10px] opacity-65 mt-0.5">Due ${d.due} • Paid RM ${formatRM(d.paidSen)}</p>
+                  </div>
+                  <span class="text-xs font-extrabold tabular-nums">RM ${formatRM(remSen)}</span>
+                </div>
+              `;
+            }).join('')}
+          </section>
+
+          <!-- Security, Backup & Export Actions -->
+          <section class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider opacity-70 px-0.5">${t('security_backup')}</h3>
+            <div class="rounded-2xl border divide-y overflow-hidden" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.14);">
+              <button onclick="showToast('Biometric & 6-digit PIN Lock enabled (Auto-lock: 1 min)')" class="m3-btn w-full p-3.5 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="fingerprint" class="w-4 h-4" style="color: var(--md-primary);"></i>
+                  <div>
+                    <p class="text-xs font-bold">PIN & Biometric App Lock</p>
+                    <p class="text-[10px] opacity-65">Active • Locks after 60s in background</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700">ON</span>
+              </button>
+
+              <button onclick="showToast('Exported DuitKu_Dec2026.csv & PDF report!')" class="m3-btn w-full p-3.5 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-600"></i>
+                  <div>
+                    <p class="text-xs font-bold">Export CSV, Excel & PDF</p>
+                    <p class="text-[10px] opacity-65">LHDN tax-ready category summary</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+              </button>
+
+              <button onclick="showToast('Encrypted local SQLite backup saved to Downloads')" class="m3-btn w-full p-3.5 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="database-backup" class="w-4 h-4 text-sky-600"></i>
+                  <div>
+                    <p class="text-xs font-bold">Local Backup & Restore</p>
+                    <p class="text-[10px] opacity-65">100% offline SQLite snapshot</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. QUICK ADD KEYPAD (INTEGER SEN INPUT) & INTERACTIONS
+    // =========================================================================
+    function openQuickAdd() {
+      state.qaAmountSen = 0;
+      document.getElementById('qaNoteInput').value = '';
+      updateQaDisplay();
+      renderQaCategories();
+      document.getElementById('quickAddModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeQuickAdd() {
+      document.getElementById('quickAddModal').classList.add('hidden');
+    }
+
+    function setQaType(type) {
+      state.qaType = type;
+      ['expense', 'income', 'transfer'].forEach(tKey => {
+        const btn = document.getElementById('qaType' + tKey.charAt(0).toUpperCase() + tKey.slice(1));
+        if (tKey === type) {
+          btn.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-bold text-white ' +
+            (type === 'expense' ? 'bg-rose-600' : type === 'income' ? 'bg-emerald-600' : 'bg-sky-600');
+        } else {
+          btn.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-bold opacity-70';
+        }
+      });
+      if (type === 'income') state.qaCategory = 'salary';
+      else if (state.qaCategory === 'salary') state.qaCategory = 'makan';
+      renderQaCategories();
+    }
+
+    function renderQaCategories() {
+      const wrap = document.getElementById('qaCategoryChips');
+      const keys = state.qaType === 'income' ? ['salary', 'makan'] : ['makan', 'transport', 'groceries', 'bills', 'shopping'];
+      wrap.innerHTML = keys.map(k => {
+        const cat = state.categories[k];
+        const active = state.qaCategory === k;
+        return `
+          <button onclick="selectQaCat('${k}')" class="m3-btn px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 shrink-0 border"
+            style="${active
+              ? `background-color: ${cat.color}; color: #fff; border-color: transparent;`
+              : 'background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.2);'}">
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+            <span>${cat[state.lang].split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectQaCat(k) {
+      state.qaCategory = k;
+      renderQaCategories();
+    }
+
+    function pressKey(digits) {
+      const next = Number(String(state.qaAmountSen) + digits);
+      if (next <= 99999999) {
+        state.qaAmountSen = next;
+        updateQaDisplay();
+      }
+    }
+
+    function pressBackspace() {
+      state.qaAmountSen = Math.floor(state.qaAmountSen / 10);
+      updateQaDisplay();
+    }
+
+    function updateQaDisplay() {
+      document.getElementById('qaAmountDisplay').textContent = formatRM(state.qaAmountSen);
+    }
+
+    function applyQuickTemplate() {
+      state.qaType = 'expense';
+      setQaType('expense');
+      state.qaCategory = 'makan';
+      renderQaCategories();
+      state.qaAmountSen = 650; // RM 6.50
+      document.getElementById('qaNoteInput').value = 'Kopi Ais + Roti Bakar #template';
+      updateQaDisplay();
+    }
+
+    function saveQuickTransaction() {
+      if (state.qaAmountSen <= 0) {
+        showToast('Enter an amount in sen first');
+        return;
+      }
+      const walletId = document.getElementById('qaWalletSelect').value;
+      const note = document.getElementById('qaNoteInput').value.trim() || state.categories[state.qaCategory][state.lang];
+
+      const newTx = {
+        id: Date.now(),
+        type: state.qaType,
+        amountSen: state.qaAmountSen,
+        category: state.qaCategory,
+        wallet: walletId,
+        note,
+        date: 'Just now',
+        isWeekend: false
+      };
+
+      state.transactions.unshift(newTx);
+
+      // Update wallet balance in integer sen
+      const wallet = state.wallets.find(w => w.id === walletId);
+      if (wallet) {
+        if (state.qaType === 'income') wallet.balanceSen += state.qaAmountSen;
+        else wallet.balanceSen -= state.qaAmountSen;
+      }
+
+      closeQuickAdd();
+      renderApp();
+      showToast(`Saved RM ${formatRM(newTx.amountSen)} (${note})`);
+    }
+
+    function markBillPaid(billId) {
+      const bill = state.upcomingBills.find(b => b.id === billId);
+      if (!bill || bill.paid) return;
+      bill.paid = true;
+
+      state.transactions.unshift({
+        id: Date.now(),
+        type: 'expense',
+        amountSen: bill.amountSen,
+        category: bill.category,
+        wallet: bill.wallet,
+        note: `${bill.title} (Auto-Bill)`,
+        date: 'Just now',
+        isWeekend: false
+      });
+
+      const wallet = state.wallets.find(w => w.id === bill.wallet);
+      if (wallet) wallet.balanceSen -= bill.amountSen;
+
+      renderApp();
+      showToast(`Paid ${bill.title} • RM ${formatRM(bill.amountSen)}`);
+    }
+
+    function deleteTransaction(id) {
+      const idx = state.transactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const [removed] = state.transactions.splice(idx, 1);
+      state.lastDeletedTx = { tx: removed, index: idx };
+
+      const wallet = state.wallets.find(w => w.id === removed.wallet);
+      if (wallet) {
+        if (removed.type === 'income') wallet.balanceSen -= removed.amountSen;
+        else wallet.balanceSen += removed.amountSen;
+      }
+
+      renderApp();
+      showToast('Transaction deleted', true);
+    }
+
+    function undoLastAction() {
+      if (!state.lastDeletedTx) return;
+      const { tx, index } = state.lastDeletedTx;
+      state.transactions.splice(index, 0, tx);
+      const wallet = state.wallets.find(w => w.id === tx.wallet);
+      if (wallet) {
+        if (tx.type === 'income') wallet.balanceSen += tx.amountSen;
+        else wallet.balanceSen -= tx.amountSen;
+      }
+      state.lastDeletedTx = null;
+      document.getElementById('phoneToast').classList.add('hidden');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 6. THEME, LANGUAGE, NAVIGATION & ONBOARDING HELPERS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderApp();
+    }
+
+    function setTxFilter(filter) {
+      state.txFilter = filter;
+      renderApp();
+    }
+
+    function updateSearch(val) {
+      state.searchQuery = val;
+      renderApp();
+    }
+
+    function setTheme(mode) {
+      state.theme = mode;
+      const phone = document.getElementById('phoneScreen');
+      const icon = document.getElementById('phoneThemeIcon');
+      const btnL = document.getElementById('btnLight');
+      const btnD = document.getElementById('btnDark');
+
+      if (mode === 'dark') {
+        phone.classList.add('dark-theme');
+        document.body.classList.add('page-dark');
+        icon.setAttribute('data-lucide', 'sun');
+        btnD.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white';
+        btnL.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+      } else {
+        phone.classList.remove('dark-theme');
+        document.body.classList.remove('page-dark');
+        icon.setAttribute('data-lucide', 'moon');
+        btnL.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white';
+        btnD.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+      }
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      setTheme(state.theme === 'light' ? 'dark' : 'light');
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      const btnEn = document.getElementById('btnEn');
+      const btnMs = document.getElementById('btnMs');
+      if (lang === 'en') {
+        btnEn.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white';
+        btnMs.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+      } else {
+        btnMs.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white';
+        btnEn.className = 'm3-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+      }
+      renderApp();
+    }
+
+    function toggleLang() {
+      setLang(state.lang === 'en' ? 'ms' : 'en');
+    }
+
+    let toastTimer;
+    function showToast(msg, canUndo = false) {
+      const toast = document.getElementById('phoneToast');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      document.getElementById('toastMsg').textContent = msg;
+      undoBtn.classList.toggle('hidden', !canUndo);
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    // 3-Step Onboarding Preview
+    function openOnboardingModal() {
+      state.obStep = 1;
+      renderOnboardingStep();
+      document.getElementById('onboardingModal').classList.remove('hidden');
+    }
+
+    function closeOnboardingModal() {
+      document.getElementById('onboardingModal').classList.add('hidden');
+    }
+
+    function nextOnboardingStep() {
+      if (state.obStep < 3) {
+        state.obStep++;
+        renderOnboardingStep();
+      } else {
+        closeOnboardingModal();
+        showToast('DuitKu setup complete!');
+      }
+    }
+
+    function renderOnboardingStep() {
+      const dots = document.getElementById('obDots').children;
+      for (let i = 0; i < 3; i++) {
+        dots[i].className = i + 1 === state.obStep
+          ? 'w-6 h-1.5 rounded-full bg-emerald-600 transition-all'
+          : 'w-2 h-1.5 rounded-full bg-emerald-600/30 transition-all';
+      }
+
+      const body = document.getElementById('obBody');
+      const nextBtn = document.getElementById('obNextBtn');
+
+      if (state.obStep === 1) {
+        nextBtn.textContent = 'Next: First Wallet';
+        body.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl bg-emerald-600/15 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="globe" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-display text-xl font-extrabold">Step 1: Currency & Language</h2>
+          <p class="text-xs opacity-75 leading-relaxed">All amounts are stored as exact integer <strong>sen</strong> offline on your device.</p>
+          <div class="space-y-2 pt-2">
+            <div class="p-3.5 rounded-2xl border-2 border-emerald-600 flex items-center justify-between">
+              <span class="text-xs font-bold">Malaysian Ringgit (MYR / RM)</span>
+              <span class="text-xs font-extrabold text-emerald-600">Default</span>
+            </div>
+            <div class="p-3.5 rounded-2xl border flex items-center justify-between" style="border-color: rgba(128,128,128,0.2);">
+              <span class="text-xs font-bold">English / Bahasa Malaysia</span>
+              <span class="text-xs opacity-65">Bilingual</span>
+            </div>
+          </div>
+        `;
+      } else if (state.obStep === 2) {
+        nextBtn.textContent = 'Next: Optional PIN';
+        body.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-display text-xl font-extrabold">Step 2: Create First Wallet</h2>
+          <p class="text-xs opacity-75 leading-relaxed">Track cash, bank accounts, or Malaysian e-wallets like Touch 'n Go and MAE.</p>
+          <div class="p-4 rounded-2xl border space-y-2" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.2);">
+            <p class="text-[10px] font-bold uppercase opacity-60">Selected Preset</p>
+            <p class="text-sm font-extrabold">Maybank MAE • Bank</p>
+            <p class="text-xs opacity-75">Opening Balance: <strong>RM 4,850.40</strong></p>
+          </div>
+        `;
+      } else {
+        nextBtn.textContent = 'Start Tracking';
+        body.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl bg-emerald-600/15 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-display text-xl font-extrabold">Step 3: Biometric & PIN Lock</h2>
+          <p class="text-xs opacity-75 leading-relaxed">100% offline—zero cloud sync, zero ads, zero account registration. Protect your ledger locally.</p>
+          <div class="p-4 rounded-2xl border flex items-center justify-between" style="background-color: var(--md-surface-container); border-color: rgba(128,128,128,0.2);">
+            <span class="text-xs font-bold">Enable Fingerprint + 6-Digit PIN</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Enabled</span>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.DuitKu" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/dk_primary</item>
+        <item name="colorSecondary">@color/dk_gold</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">@color/dk_surface</item>
+        <item name="android:navigationBarColor">@color/dk_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>
